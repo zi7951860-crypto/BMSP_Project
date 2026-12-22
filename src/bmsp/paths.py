@@ -22,3 +22,8 @@ def splits_path() -> Path:
 def processed_dir() -> Path:
     """Intermediate artifacts produced by preprocess/features (gitignored)."""
     return repo_root() / "data" / "processed"
+
+
+def results_dir() -> Path:
+    """Committed result tables and metrics."""
+    return repo_root() / "results"

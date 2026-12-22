@@ -190,6 +190,99 @@ def run_check(splits_path: Path, data_dir: Path) -> int:
             print(f"  [FAIL] preprocess summary: {exc}")
 
     print("")
+    print("== 6. Baseline CV results (DS1 only) ==")
+    res_dir = splits_path.parent.parent / "results"
+    cv_metrics_path = res_dir / "cv_metrics.json"
+    cv_csv_path = res_dir / "cv_results.csv"
+    cv_oof_path = res_dir / "cv_oof.npz"
+    selected_path = res_dir / "selected_config.json"
+    if not all(p.exists() for p in (cv_metrics_path, cv_csv_path, cv_oof_path, selected_path)):
+        report.check(False, "CV result files exist in results/ (run: python -m bmsp train)")
+    else:
+        import csv as _csv
+        import numpy as np
+        from .metrics import CLASS_NAMES, CSV_METRIC_COLUMNS, classification_metrics
+        from .train import MAIN_MODEL, MODEL_NAMES
+
+        cm = json.loads(cv_metrics_path.read_text(encoding="utf-8"))
+        sel = json.loads(selected_path.read_text(encoding="utf-8"))
+        oof = np.load(cv_oof_path, allow_pickle=False)
+        feat = np.load(proc_dir / "features.npz", allow_pickle=False)
+        rec_all = np.array([str(x) for x in feat["record"]])
+        y_all = feat["y"].astype(np.int8)
+        ds1_mask = np.isin(rec_all, sorted(pds1))
+
+        report.check(cm.get("ds2_used") is False, "ds2_used is false (DS2 never scored)")
+        report.check(cm.get("seed") == SEED and cm.get("class_names") == list(CLASS_NAMES), "seed and class names recorded")
+        report.check(int(ds1_mask.sum()) == 52688 and cm.get("n_ds1_rows") == 52688, "n_ds1_rows == DS1 feature rows == 52688")
+        report.check(len(oof["y_true"]) == cm["n_ds1_rows"], f"OOF rows {len(oof['y_true'])} == n_ds1_rows {cm['n_ds1_rows']}")
+        report.check(set(map(str, oof["record"])) == pds1 and set(map(str, oof["record"])).isdisjoint(pds2),
+                     "OOF records are exactly the 23 primary DS1 records; no DS2 record present")
+        report.check(np.array_equal(oof["row_index"], np.flatnonzero(ds1_mask)), "OOF row_index points at the DS1 rows of features.npz")
+        report.check(np.array_equal(oof["y_true"], y_all[ds1_mask]), "OOF y_true matches the DS1 feature labels")
+        report.check(all(int(oof[f"pred_{m}"].min()) >= 0 and int(oof[f"pred_{m}"].max()) <= 2 for m in MODEL_NAMES),
+                     "all three OOF prediction arrays contain labels 0/1/2")
+
+        cv_folds = cm.get("folds", [])
+        report.check(len(cv_folds) == cm.get("n_folds") == 5, "5 CV folds recorded")
+        exp_nvals = [int(np.isin(rec_all, f["validation"]).sum()) for f in cv_folds]
+        report.check([f["n_val"] for f in cv_folds] == exp_nvals and sum(exp_nvals) == len(oof["y_true"]),
+                     f"fold n_val sums to n_ds1_rows; per-fold {exp_nvals}")
+        report.check(all(f["n_train"] + f["n_val"] == len(oof["y_true"]) for f in cv_folds),
+                     "n_train + n_val == n_ds1_rows for every fold")
+        report.check(all(f["validation"] == sf["validation"] and f["training"] == sf["training"]
+                         for f, sf in zip(cv_folds, folds)), "recorded fold lists equal splits.json cv_folds")
+
+        configs = cm.get("configs", [])
+        report.check(len(configs) == 11 and len({c["config_id"] for c in configs}) == len(configs), "11 unique candidate configs recorded")
+        report.check({c["model"] for c in configs} == set(MODEL_NAMES), "all three models represented")
+
+        with cv_csv_path.open(encoding="utf-8", newline="") as fh:
+            csv_reader = _csv.DictReader(fh)
+            csv_cols = list(csv_reader.fieldnames or [])
+            csv_rows = list(csv_reader)
+        expected_cols = ["model", "config_id", "params", "fold", "n_train", "n_val"] + CSV_METRIC_COLUMNS
+        report.check(csv_cols == expected_cols, "cv_results.csv columns match the declared metric table")
+        report.check(len(csv_rows) == len(configs) * 5 == 55, f"cv_results.csv rows {len(csv_rows)} == {len(configs)} configs x 5 folds")
+        report.check({r["model"] for r in csv_rows} == set(MODEL_NAMES), "cv_results.csv covers the three models")
+
+        ok_range = True
+        ok_support = True
+        for c in configs:
+            p = c["pooled"]
+            for key in ["accuracy", "macro_f1"] + [f"{stat}_{name}" for name in CLASS_NAMES for stat in ("se", "ppv", "f1", "fpr")]:
+                ok_range &= 0.0 <= p[key] <= 1.0
+            ok_support &= (p["support_N"] + p["support_S"] + p["support_V"] == p["n"] == cm["n_ds1_rows"])
+            cmx = np.asarray(p["confusion_matrix"], dtype=np.int64)
+            ok_support &= (cmx.shape == (3, 3) and np.array_equal(cmx.sum(axis=1), np.array([p[f"support_{n}"] for n in CLASS_NAMES])))
+            ok_support &= abs(p["accuracy"] - float(np.trace(cmx)) / p["n"]) < 1e-12
+        report.check(bool(ok_range), "pooled metrics are within [0,1]")
+        report.check(bool(ok_support), "pooled supports sum to n_ds1_rows; confusion rows equal support; accuracy = trace/n")
+
+        by_id = {c["config_id"]: c for c in configs}
+        ok_best = True
+        for m in MODEL_NAMES:
+            sub = [c for c in configs if c["model"] == m]
+            mx = max(c["pooled"]["macro_f1"] for c in sub)
+            ok_best &= abs(by_id[cm["best_by_model"][m]]["pooled"]["macro_f1"] - mx) < 1e-12
+        report.check(bool(ok_best), "best_by_model picks the max pooled macro-F1 per model")
+        report.check(cm["selected_config"]["model"] == MAIN_MODEL
+                     and cm["selected_config"]["config_id"] == cm["best_by_model"][MAIN_MODEL],
+                     "selected main config is the best RandomForest config")
+        report.check(sel == cm["selected_config"], "selected_config.json matches cv_metrics.selected_config")
+
+        selected_cfg = by_id[cm["selected_config"]["config_id"]]
+        re_metrics = classification_metrics(oof["y_true"], oof["pred_random_forest"])
+        report.check(abs(re_metrics["macro_f1"] - selected_cfg["pooled"]["macro_f1"]) < 1e-12,
+                     f"OOF recomputation matches selected pooled macro-F1 = {re_metrics['macro_f1']:.4f}")
+        ok_pf = True
+        for i, f in enumerate(cv_folds):
+            mm = np.isin(oof["record"], f["validation"])
+            fm = classification_metrics(oof["y_true"][mm], oof["pred_random_forest"][mm])
+            ok_pf &= abs(fm["macro_f1"] - selected_cfg["per_fold"][i]["macro_f1"]) < 1e-12
+        report.check(bool(ok_pf), "per-fold macro-F1 recomputed from cv_oof.npz matches the selected config per_fold")
+
+    print("")
     print("== Summary ==")
     print(f"passed: {report.passed}; failed: {len(report.failures)}")
     if report.failures:

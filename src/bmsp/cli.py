@@ -10,9 +10,9 @@ from . import download as download_mod
 from . import features as features_mod
 from . import preprocess as preprocess_mod
 from . import splits as splits_mod
+from . import train as train_mod
 
 PLACEHOLDER_STAGES = [
-    "train",
     "evaluate",
     "report",
     "all",
@@ -46,6 +46,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_ft = sub.add_parser("features", help="compute morphology + RR features from processed beats")
     p_ft.add_argument("--processed-dir", type=str, default=None, help="processed artifacts directory (default: data/processed)")
 
+    p_tr = sub.add_parser("train", help="DS1-only 5-fold CV for three models; select the main config")
+    p_tr.add_argument("--processed-dir", type=str, default=None, help="processed features directory (default: data/processed)")
+    p_tr.add_argument("--splits", type=str, default=None, help="splits file (default: splits/splits.json)")
+    p_tr.add_argument("--out-dir", type=str, default=None, help="results output directory (default: results)")
+
     for name in PLACEHOLDER_STAGES:
         sub.add_parser(name, help='placeholder for a later stage')
 
@@ -64,5 +69,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return preprocess_mod.main(args)
     if args.command == "features":
         return features_mod.main(args)
+    if args.command == "train":
+        return train_mod.main(args)
     print(f"Stage '{args.command}' is a placeholder; it will be implemented in a later ticket.")
     return 2
