@@ -1,0 +1,57 @@
+"""Command-line entry point for the BMSP course project pipeline."""
+from __future__ import annotations
+
+import argparse
+from typing import Sequence
+
+from . import __version__
+from . import check as check_mod
+from . import download as download_mod
+from . import splits as splits_mod
+
+PLACEHOLDER_STAGES = [
+    "preprocess",
+    "features",
+    "train",
+    "evaluate",
+    "report",
+    "all",
+]
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m bmsp",
+        description="BMSP course project: heartbeat classification on MIT-BIH.",
+    )
+    parser.add_argument("--version", action="version", version=f"bmsp {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_dl = sub.add_parser("download", help="download the 44 non-paced mitdb 1.0.0 records and verify SHA-256")
+    p_dl.add_argument("--data-dir", type=str, default=None, help="destination directory (default: data/mitdb)")
+    p_dl.add_argument("--force", action="store_true", help="re-download even if a file already matches")
+    p_dl.add_argument("--workers", type=int, default=8, help="number of parallel downloads (default: 8)")
+
+    p_sp = sub.add_parser("splits", help="write splits/splits.json from the fixed record lists and seed")
+    p_sp.add_argument("--force", action="store_true", help="overwrite an existing splits/splits.json")
+
+    p_chk = sub.add_parser("check", help="run the data / split / checksum / annotation self-checks")
+    p_chk.add_argument("--data-dir", type=str, default=None, help="data directory (default: data/mitdb)")
+    p_chk.add_argument("--splits", type=str, default=None, help="splits file (default: splits/splits.json)")
+
+    for name in PLACEHOLDER_STAGES:
+        sub.add_parser(name, help='placeholder for a later stage')
+
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "splits":
+        return splits_mod.main(args)
+    if args.command == "download":
+        return download_mod.main(args)
+    if args.command == "check":
+        return check_mod.main(args)
+    print(f"Stage '{args.command}' is a placeholder; it will be implemented in a later ticket.")
+    return 2

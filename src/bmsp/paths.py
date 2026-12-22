@@ -1,0 +1,19 @@
+"""Repository path helpers for the bmsp package."""
+from __future__ import annotations
+
+from pathlib import Path
+
+
+def repo_root() -> Path:
+    """Return the repository root (the parent of ``src/bmsp``)."""
+    return Path(__file__).resolve().parents[2]
+
+
+def data_dir() -> Path:
+    """Default data directory: ``data/mitdb`` relative to the repository root."""
+    return repo_root() / "data" / "mitdb"
+
+
+def splits_path() -> Path:
+    """Location of the committed split definitions."""
+    return repo_root() / "splits" / "splits.json"
