@@ -437,19 +437,24 @@ def run_check(splits_path: Path, data_dir: Path) -> int:
         readme_pages = [" ".join((pg.extract_text() or "").split()) for pg in readme_reader.pages]
         rep_norm = " ".join(rep_pages)
         readme_norm = " ".join(readme_pages)
+        # Word-exported PDFs may lose spaces between runs ("BiomedicalSignalProcessing");
+        # compare tokens after removing all whitespace so layout quirks do not break the check.
+        compact = lambda s: "".join(s.split()).lower()
+        rep_compact = compact(rep_norm)
+        readme_compact = compact(readme_norm)
 
         req_report = ["Abstract", "1. Introduction", "2. Data and Methods", "3. Results", "4. Discussion",
                       "5. Conclusion", "References", "Data Availability", "0.6687", "0.7621", "0.9403",
                       "0.0895", "47,140", "Figure 1", "Table 1", "Table 3", "Appendix A. Additional tables",
                       "Biomedical Signal Processing", "Student ID", "Project title", "2027-01-04", GITHUB_URL]
-        missing = [t for t in req_report if t not in rep_norm]
+        missing = [t for t in req_report if compact(t) not in rep_compact]
         report.check(not missing, f"report PDF text contains {len(req_report)} key section/number/cover tokens" + (f" (missing: {missing[:3]})" if missing else ""))
         req_readme = ["Overview and research question", "How to run", "python -m bmsp all", "0.6687", "0.7621", GITHUB_URL]
-        missing = [t for t in req_readme if t not in readme_norm]
+        missing = [t for t in req_readme if compact(t) not in readme_compact]
         report.check(not missing, "README PDF text contains the required sections, command, numbers and URL")
 
-        intro_idx = next((i for i, t in enumerate(rep_pages) if "1. Introduction" in t), None)
-        ref_idx = next((i for i, t in enumerate(rep_pages) if "References" in t), None)
+        intro_idx = next((i for i, t in enumerate(rep_pages) if compact("1. Introduction") in compact(t)), None)
+        ref_idx = next((i for i, t in enumerate(rep_pages) if compact("References") in compact(t)), None)
         body_pages = None if intro_idx is None or ref_idx is None else ref_idx - intro_idx
         report.check(body_pages is not None and 6 <= body_pages <= 10,
                      f"report body spans {body_pages} pages (target 6-10; Abstract through Conclusion, no cover/references/appendix)")

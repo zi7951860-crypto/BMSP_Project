@@ -17,7 +17,7 @@ This checklist follows the 13 items of the course brief (Table 9). Status values
 | 4 | Code is reproducible and pushed to a public GitHub repository with a README | public repository https://github.com/zi7951860-crypto/BMSP_Project (commit 0e35f98, plus this ticket's commit); `python -m bmsp all` verified; `README.md` | PASS |
 | 5 | Report contains methods, results, discussion and conclusion | `docs/report.md` §§2–5; `python -m bmsp report` required-section check | PASS |
 | 6 | Code documentation / README explains how to run the code | `README.md` §5; `docs/submission/BMSP_Project_README.pdf` pp. 3–4 | PASS |
-| 7 | Cover page has course name, student name, student ID, project title and date | both PDF covers: Course = Biomedical Signal Processing; Project title; Date = 2027-01-04; **Name and Student ID are still `[Student Name]` / `[Student ID]`** | BLOCKED — student input needed |
+| 7 | Cover page has course name, student name, student ID, project title and date | both PDF covers: Course = Biomedical Signal Processing; Project title; Date = 2027-01-04; **Name and Student ID filled by the student (2026-12-22) and verified — no placeholders remain** | PASS |
 | 8 | The whole report is written in English | `docs/report.md` and `README.md` contain no CJK characters (checked); PDF text is English | PASS |
 | 9 | The public GitHub repository URL appears in the report | `docs/report.md`: cover, end of Introduction, Data Availability (3 occurrences); present in the PDF text | PASS |
 | 10 | Both submitted files are PDF | `docs/submission/BMSP_Project_Report.pdf` (11 pages) and `docs/submission/BMSP_Project_README.pdf` (4 pages); `%PDF-` header; text checked | PASS |
@@ -25,21 +25,24 @@ This checklist follows the 13 items of the course brief (Table 9). Status values
 | 12 | Email sent with a read receipt requested; subject `BMSP_Project_StudentID_Name` | not yet — do on 2027-01-04 to 104095163@qq.com; attach both PDFs; request read receipt; if none, resend the next day; save screenshot/email copy to `docs/submission-evidence/` | PENDING |
 | 13 | Individual independent work, no group work or plagiarism | single-author repository; sources cited in `docs/report.md` References [1]–[11] | ATTEST (student confirms) |
 
-**Counts:** PASS 9 · BLOCKED 1 · PENDING 2 · ATTEST 1 = 13 items.
+**Counts:** PASS 10 · BLOCKED 0 · PENDING 2 · ATTEST 1 = 13 items.
+
+Note: item 7 was BLOCKED on 2026-12-22 and moved to PASS after the student filled both PDF covers; `python -m bmsp check` then gave 100/100.
 
 ## Before submission (2027-01-04)
 
-1. Student fills the real name and student ID (do not put them in the issue tracker). Rebuild both PDFs:
+The name and student ID covers were filled by the student on 2026-12-22 (both PDFs verified: no placeholders remain). If these fields need changing later:
 
    ```powershell
    .venv\Scripts\python -m bmsp report --pdf --student-name "<Name>" --student-id "<Student ID>"
    ```
 
-   If no local LibreOffice is found, convert the two DOCX files in `docs/submission/` to PDF with Word/LibreOffice (the generated PDFs were produced with LibreOffice via the DSH document converter).
-2. Verify the cover and body in both PDFs; run `python -m bmsp check` (should report `passed: 93` or more, `failed: 0`).
-3. Upload **both PDFs** to the Rain Classroom assignment module and capture the success page.
-4. Email both PDFs to **104095163@qq.com** with subject `BMSP_Project_StudentID_Name` (replace StudentID and Name), request a read receipt, and keep a screenshot. If no receipt arrives, resend the next day.
-5. Put screenshots in `docs/submission-evidence/` and tick items 11–12 here.
+   If no local LibreOffice is found, convert the two DOCX files in `docs/submission/` to PDF with Word/LibreOffice (these PDFs were produced via the DSH document converter).
+
+1. Verify the cover and body in both PDFs; run `python -m bmsp check` (should report `passed: 100`, `failed: 0`).
+2. Upload **both PDFs** to the Rain Classroom assignment module and capture the success page.
+3. Email both PDFs to **104095163@qq.com** with subject `BMSP_Project_StudentID_Name` (replace StudentID and Name), request a read receipt, and keep a screenshot. If no receipt arrives, resend the next day.
+4. Put screenshots in `docs/submission-evidence/` and tick items 11–12 here.
 
 ## Submission facts (from the map decisions)
 
