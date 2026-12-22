@@ -71,10 +71,14 @@ def validate_report_text(text: str, fm: dict) -> list[str]:
     missing += [t for t in report_number_tokens(fm) if t not in text]
     if text.count(GITHUB_URL) < 3:
         missing.append("GitHub URL appears in at least three places (cover, Introduction, Data Availability)")
-    for literal in ["Course | Biomedical Signal Processing", "Name | [Student Name]", "Student ID | [Student ID]",
-                    "Project title |", "Date | 2027-01-04", "**Keywords:**", "Pre-registration statement."]:
+    for literal in ["Course | Biomedical Signal Processing", "Project title |",
+                    "Date | 2027-01-04", "**Keywords:**", "Pre-registration statement."]:
         if literal not in text:
             missing.append(literal)
+    if not re.search(r"^\| Name \|.+", text, flags=re.M):
+        missing.append("cover Name row")
+    if not re.search(r"^\| Student ID \|.+", text, flags=re.M):
+        missing.append("cover Student ID row")
     return missing
 
 
