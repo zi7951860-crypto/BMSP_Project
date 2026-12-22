@@ -384,6 +384,32 @@ def run_check(splits_path: Path, data_dir: Path) -> int:
         report.check(bool(ok_png), "three PNG figures exist and have a PNG signature")
 
     print("")
+    print("== 8. Report and README ==")
+    from .report import GITHUB_URL, report_number_tokens, validate_readme_text, validate_report_text
+
+    rep_path = res_dir.parent / "docs" / "report.md"
+    rep_tables_path = res_dir.parent / "docs" / "report_tables.md"
+    readme_path = res_dir.parent / "README.md"
+    if not rep_path.exists() or not rep_tables_path.exists() or not readme_path.exists():
+        report.check(False, "docs/report.md, docs/report_tables.md and README.md exist")
+    else:
+        import re
+        rep_text = rep_path.read_text(encoding="utf-8")
+        readme_text = readme_path.read_text(encoding="utf-8")
+        fm2 = json.loads((res_dir / "final_metrics.json").read_text(encoding="utf-8"))
+        missing_rep = validate_report_text(rep_text, fm2)
+        report.check(not missing_rep,
+                     f"report.md has all required sections and {len(report_number_tokens(fm2))} number tokens" + (f" (missing: {missing_rep[:3]})" if missing_rep else ""))
+        missing_readme = validate_readme_text(readme_text)
+        report.check(not missing_readme, "README.md has the eight required sections, GitHub URL and key tokens")
+        report.check(rep_text.count(GITHUB_URL) >= 3, "GitHub URL appears at least three times in the report (cover, Introduction, Data Availability)")
+        report.check(rep_tables_path.read_text(encoding="utf-8") == (res_dir / "tables.md").read_text(encoding="utf-8"),
+                     "docs/report_tables.md equals results/tables.md (refreshed by python -m bmsp report)")
+        report.check("Pre-registration statement." in rep_text and "**Keywords:**" in rep_text,
+                     "report has the pre-registration statement and keywords")
+        report.check(not re.search(r"[\u4e00-\u9fff]", rep_text), "report.md contains no CJK characters (English text)")
+
+    print("")
     print("== Summary ==")
     print(f"passed: {report.passed}; failed: {len(report.failures)}")
     if report.failures:

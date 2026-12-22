@@ -5,18 +5,17 @@ import argparse
 from typing import Sequence
 
 from . import __version__
+from . import all as all_mod
 from . import check as check_mod
 from . import download as download_mod
 from . import evaluate as evaluate_mod
 from . import features as features_mod
 from . import preprocess as preprocess_mod
+from . import report as report_mod
 from . import splits as splits_mod
 from . import train as train_mod
 
-PLACEHOLDER_STAGES = [
-    "report",
-    "all",
-]
+PLACEHOLDER_STAGES: list[str] = []
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -57,6 +56,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_ev.add_argument("--results-dir", type=str, default=None, help="results directory (default: results)")
     p_ev.add_argument("--figures-dir", type=str, default=None, help="figures directory (default: figures)")
 
+    p_rep = sub.add_parser("report", help="validate the report numbers/sections and refresh report tables")
+    p_rep.add_argument("--results-dir", type=str, default=None, help="results directory (default: results)")
+    p_rep.add_argument("--docs-dir", type=str, default=None, help="docs directory (default: docs)")
+
+    p_all = sub.add_parser("all", help="run the complete pipeline end-to-end")
+    p_all.add_argument("--data-dir", type=str, default=None)
+    p_all.add_argument("--processed-dir", type=str, default=None)
+    p_all.add_argument("--results-dir", type=str, default=None)
+    p_all.add_argument("--figures-dir", type=str, default=None)
+    p_all.add_argument("--docs-dir", type=str, default=None)
+    p_all.add_argument("--splits", type=str, default=None)
+    p_all.add_argument("--workers", type=int, default=8)
+
     for name in PLACEHOLDER_STAGES:
         sub.add_parser(name, help='placeholder for a later stage')
 
@@ -79,5 +91,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return train_mod.main(args)
     if args.command == "evaluate":
         return evaluate_mod.main(args)
+    if args.command == "report":
+        return report_mod.main(args)
+    if args.command == "all":
+        return all_mod.main(args)
     print(f"Stage '{args.command}' is a placeholder; it will be implemented in a later ticket.")
     return 2

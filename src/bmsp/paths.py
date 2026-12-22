@@ -32,3 +32,8 @@ def results_dir() -> Path:
 def figures_dir() -> Path:
     """Committed report figures."""
     return repo_root() / "figures"
+
+
+def docs_dir() -> Path:
+    """Committed documentation and the report draft."""
+    return repo_root() / "docs"
