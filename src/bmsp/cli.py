@@ -7,13 +7,13 @@ from typing import Sequence
 from . import __version__
 from . import check as check_mod
 from . import download as download_mod
+from . import evaluate as evaluate_mod
 from . import features as features_mod
 from . import preprocess as preprocess_mod
 from . import splits as splits_mod
 from . import train as train_mod
 
 PLACEHOLDER_STAGES = [
-    "evaluate",
     "report",
     "all",
 ]
@@ -51,6 +51,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_tr.add_argument("--splits", type=str, default=None, help="splits file (default: splits/splits.json)")
     p_tr.add_argument("--out-dir", type=str, default=None, help="results output directory (default: results)")
 
+    p_ev = sub.add_parser("evaluate", help="final DS1 -> DS2 evaluation, ablations, bootstrap CI, error analysis, figures")
+    p_ev.add_argument("--processed-dir", type=str, default=None, help="processed features directory (default: data/processed)")
+    p_ev.add_argument("--splits", type=str, default=None, help="splits file (default: splits/splits.json)")
+    p_ev.add_argument("--results-dir", type=str, default=None, help="results directory (default: results)")
+    p_ev.add_argument("--figures-dir", type=str, default=None, help="figures directory (default: figures)")
+
     for name in PLACEHOLDER_STAGES:
         sub.add_parser(name, help='placeholder for a later stage')
 
@@ -71,5 +77,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return features_mod.main(args)
     if args.command == "train":
         return train_mod.main(args)
+    if args.command == "evaluate":
+        return evaluate_mod.main(args)
     print(f"Stage '{args.command}' is a placeholder; it will be implemented in a later ticket.")
     return 2

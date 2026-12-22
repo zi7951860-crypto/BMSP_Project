@@ -1,0 +1,1208 @@
+{
+  "ticket": 17,
+  "seed": 42,
+  "class_names": [
+    "N",
+    "S",
+    "V"
+  ],
+  "evaluation": {
+    "ds2_evaluation_count": 1,
+    "note": "Primary DS2 was scored once, after model selection on DS1 CV only (ticket #16). No tuning or threshold selection used DS2."
+  },
+  "splits": {
+    "primary": {
+      "train_records": [
+        "101",
+        "106",
+        "108",
+        "109",
+        "112",
+        "114",
+        "115",
+        "116",
+        "118",
+        "119",
+        "122",
+        "124",
+        "201",
+        "202",
+        "203",
+        "205",
+        "207",
+        "208",
+        "209",
+        "215",
+        "220",
+        "223",
+        "230"
+      ],
+      "test_records": [
+        "100",
+        "103",
+        "105",
+        "111",
+        "113",
+        "117",
+        "121",
+        "123",
+        "200",
+        "210",
+        "212",
+        "213",
+        "214",
+        "219",
+        "221",
+        "222",
+        "228",
+        "231",
+        "232",
+        "233",
+        "234"
+      ],
+      "n_train": 52688,
+      "n_test": 47140,
+      "train_class_counts": {
+        "N": 47883,
+        "S": 998,
+        "V": 3807
+      },
+      "test_class_counts": {
+        "N": 42159,
+        "S": 1781,
+        "V": 3200
+      }
+    },
+    "original": {
+      "train_records": [
+        "101",
+        "106",
+        "108",
+        "109",
+        "112",
+        "114",
+        "115",
+        "116",
+        "118",
+        "119",
+        "122",
+        "124",
+        "201",
+        "203",
+        "205",
+        "207",
+        "208",
+        "209",
+        "215",
+        "220",
+        "223",
+        "230"
+      ],
+      "test_records": [
+        "100",
+        "103",
+        "105",
+        "111",
+        "113",
+        "117",
+        "121",
+        "123",
+        "200",
+        "202",
+        "210",
+        "212",
+        "213",
+        "214",
+        "219",
+        "221",
+        "222",
+        "228",
+        "231",
+        "232",
+        "233",
+        "234"
+      ],
+      "n_train": 50555,
+      "n_test": 49273,
+      "train_class_counts": {
+        "N": 45824,
+        "S": 943,
+        "V": 3788
+      },
+      "test_class_counts": {
+        "N": 44218,
+        "S": 1836,
+        "V": 3219
+      }
+    }
+  },
+  "main": {
+    "model": "random_forest",
+    "config_id": "rf_04",
+    "params": {
+      "n_estimators": 400,
+      "max_depth": 24
+    },
+    "train_n": 52688,
+    "test_n": 47140,
+    "metrics": {
+      "n": 47140,
+      "accuracy": 0.955451845566398,
+      "macro_f1": 0.6686718620281349,
+      "confusion_matrix": [
+        [
+          41945,
+          39,
+          175
+        ],
+        [
+          1681,
+          86,
+          14
+        ],
+        [
+          175,
+          16,
+          3009
+        ]
+      ],
+      "se_N": 0.9949239782727294,
+      "ppv_N": 0.9576265382068903,
+      "f1_N": 0.9759190321079572,
+      "fpr_N": 0.3726159405741819,
+      "support_N": 42159,
+      "se_S": 0.04828747894441325,
+      "ppv_S": 0.6099290780141844,
+      "f1_S": 0.08949011446409989,
+      "fpr_S": 0.0012125487775303688,
+      "support_S": 1781,
+      "se_V": 0.9403125,
+      "ppv_V": 0.9409005628517824,
+      "f1_V": 0.9406064395123476,
+      "fpr_V": 0.004301319981793355,
+      "support_V": 3200
+    },
+    "bootstrap": {
+      "n_boot": 1000,
+      "seed": 42,
+      "unit": "record",
+      "method": "percentile bootstrap (2.5, 97.5); each resample draws 21 DS2 records with replacement and pools all their beats",
+      "ci_95": {
+        "accuracy": [
+          0.8953369040832573,
+          0.9893221050238634
+        ],
+        "macro_f1": [
+          0.6266129863484157,
+          0.7771419444362844
+        ],
+        "se_N": [
+          0.9901896864291012,
+          0.9982480339867796
+        ],
+        "ppv_N": [
+          0.8933305118017125,
+          0.9931561513608379
+        ],
+        "f1_N": [
+          0.9415292773232161,
+          0.9945466148557109
+        ],
+        "fpr_N": [
+          0.08366791677398486,
+          0.6910725010874701
+        ],
+        "se_S": [
+          0.002749428627860388,
+          0.2768100913056006
+        ],
+        "ppv_S": [
+          0.16112711213517666,
+          0.810592828224407
+        ],
+        "f1_S": [
+          0.0054343574687977314,
+          0.4035325972438788
+        ],
+        "fpr_S": [
+          0.00025900224596771016,
+          0.002506201149495333
+        ],
+        "se_V": [
+          0.9096987612612613,
+          0.9688185943481072
+        ],
+        "ppv_V": [
+          0.8169436181305201,
+          0.9813986590984745
+        ],
+        "f1_V": [
+          0.8715482079510516,
+          0.9678564380602208
+        ],
+        "fpr_V": [
+          0.0014423896086900852,
+          0.008642801099143255
+        ]
+      }
+    }
+  },
+  "comparison_models": [
+    {
+      "model": "hist_gradient_boosting",
+      "config_id": "hgb_04",
+      "params": {
+        "learning_rate": 0.1,
+        "max_iter": 400
+      },
+      "metrics": {
+        "n": 47140,
+        "accuracy": 0.9632159524819686,
+        "macro_f1": 0.7621237068193042,
+        "confusion_matrix": [
+          [
+            41931,
+            87,
+            141
+          ],
+          [
+            1377,
+            396,
+            8
+          ],
+          [
+            112,
+            9,
+            3079
+          ]
+        ],
+        "se_N": 0.9945919020849641,
+        "ppv_N": 0.9657070474435744,
+        "f1_N": 0.9799366667056171,
+        "fpr_N": 0.29893595663521383,
+        "support_N": 42159,
+        "se_S": 0.2223469960696238,
+        "ppv_S": 0.8048780487804879,
+        "f1_S": 0.3484381874175099,
+        "fpr_S": 0.0021164487753257345,
+        "support_S": 1781,
+        "se_V": 0.9621875,
+        "ppv_V": 0.9538413878562577,
+        "f1_V": 0.9579962663347853,
+        "fpr_V": 0.0033909877105143377,
+        "support_V": 3200
+      },
+      "bootstrap": {
+        "n_boot": 1000,
+        "seed": 42,
+        "unit": "record",
+        "method": "percentile bootstrap (2.5, 97.5); each resample draws 21 DS2 records with replacement and pools all their beats",
+        "ci_95": {
+          "accuracy": [
+            0.9143781185270247,
+            0.9921017879218047
+          ],
+          "macro_f1": [
+            0.720263308330937,
+            0.812136353416642
+          ],
+          "se_N": [
+            0.9908471035956408,
+            0.9975702474443096
+          ],
+          "ppv_N": [
+            0.9115990441053462,
+            0.995622573061387
+          ],
+          "f1_N": [
+            0.9513139401158366,
+            0.995895935335728
+          ],
+          "fpr_N": [
+            0.05567488279405482,
+            0.5572791905686797
+          ],
+          "se_S": [
+            0.15550524934383203,
+            0.3946188846825859
+          ],
+          "ppv_S": [
+            0.3657498702646601,
+            0.9501792721942917
+          ],
+          "f1_S": [
+            0.2158731147949645,
+            0.48277698211597075
+          ],
+          "fpr_S": [
+            0.0005054203136506993,
+            0.0049935410280831476
+          ],
+          "se_V": [
+            0.9287722304718954,
+            0.9887832031577009
+          ],
+          "ppv_V": [
+            0.8822054609013321,
+            0.9808000430850282
+          ],
+          "f1_V": [
+            0.9111982786428926,
+            0.9802395008250173
+          ],
+          "fpr_V": [
+            0.0013715393783235359,
+            0.005839922708589403
+          ]
+        }
+      }
+    },
+    {
+      "model": "logistic_regression",
+      "config_id": "lr_03",
+      "params": {
+        "alpha": 10.0
+      },
+      "metrics": {
+        "n": 47140,
+        "accuracy": 0.8850021213406873,
+        "macro_f1": 0.6596254416476853,
+        "confusion_matrix": [
+          [
+            38375,
+            3181,
+            603
+          ],
+          [
+            1131,
+            634,
+            16
+          ],
+          [
+            25,
+            465,
+            2710
+          ]
+        ],
+        "se_N": 0.9102445503925615,
+        "ppv_N": 0.9707571273178012,
+        "f1_N": 0.9395274819439344,
+        "fpr_N": 0.23208191126279865,
+        "support_N": 42159,
+        "se_S": 0.3559797866367209,
+        "ppv_S": 0.14813084112149533,
+        "f1_S": 0.20920640158389706,
+        "fpr_S": 0.08038096077955863,
+        "support_S": 1781,
+        "se_V": 0.846875,
+        "ppv_V": 0.814058275758486,
+        "f1_V": 0.8301424414152244,
+        "fpr_V": 0.014087391898042785,
+        "support_V": 3200
+      },
+      "bootstrap": {
+        "n_boot": 1000,
+        "seed": 42,
+        "unit": "record",
+        "method": "percentile bootstrap (2.5, 97.5); each resample draws 21 DS2 records with replacement and pools all their beats",
+        "ci_95": {
+          "accuracy": [
+            0.8115921314786659,
+            0.9446658325520433
+          ],
+          "macro_f1": [
+            0.589185811571966,
+            0.7278635092222712
+          ],
+          "se_N": [
+            0.8367295763762053,
+            0.9675724517059365
+          ],
+          "ppv_N": [
+            0.9173245230321846,
+            0.9984462873646215
+          ],
+          "f1_N": [
+            0.8910937448490395,
+            0.9762203171544367
+          ],
+          "fpr_N": [
+            0.01960960180408433,
+            0.4721956390066626
+          ],
+          "se_S": [
+            0.29594282857094156,
+            0.6984438825131294
+          ],
+          "ppv_S": [
+            0.019441768733489757,
+            0.41978303309319903
+          ],
+          "f1_S": [
+            0.03771652677078341,
+            0.38598789059110494
+          ],
+          "fpr_S": [
+            0.025365209540586728,
+            0.15006187668878668
+          ],
+          "se_V": [
+            0.7623506705995083,
+            0.96493832485912
+          ],
+          "ppv_V": [
+            0.622105803447692,
+            0.908410073948231
+          ],
+          "f1_V": [
+            0.7169665703103438,
+            0.9058738027966738
+          ],
+          "fpr_V": [
+            0.005654773484786135,
+            0.025144036893335102
+          ]
+        }
+      }
+    }
+  ],
+  "ablations": [
+    {
+      "name": "morphology_plus_rr",
+      "label": "Full (25)",
+      "description": "morphology + RR (all 25 features)",
+      "model": "random_forest",
+      "config_id": "rf_04",
+      "params": {
+        "n_estimators": 400,
+        "max_depth": 24
+      },
+      "n_features": 25,
+      "feature_names": [
+        "lead1_r_amp",
+        "lead1_win_max",
+        "lead1_win_min",
+        "lead1_qrs_width_ms",
+        "lead1_qrs_energy",
+        "lead1_max_up_slope",
+        "lead1_max_down_slope",
+        "lead1_skew",
+        "lead1_kurtosis",
+        "lead1_t_amp",
+        "lead2_r_amp",
+        "lead2_win_max",
+        "lead2_win_min",
+        "lead2_qrs_width_ms",
+        "lead2_qrs_energy",
+        "lead2_max_up_slope",
+        "lead2_max_down_slope",
+        "lead2_skew",
+        "lead2_kurtosis",
+        "lead2_t_amp",
+        "rr_prev_ms",
+        "rr_next_ms",
+        "rr_ratio",
+        "hr_bpm",
+        "rr_diff_ms"
+      ],
+      "metrics": {
+        "n": 47140,
+        "accuracy": 0.955451845566398,
+        "macro_f1": 0.6686718620281349,
+        "confusion_matrix": [
+          [
+            41945,
+            39,
+            175
+          ],
+          [
+            1681,
+            86,
+            14
+          ],
+          [
+            175,
+            16,
+            3009
+          ]
+        ],
+        "se_N": 0.9949239782727294,
+        "ppv_N": 0.9576265382068903,
+        "f1_N": 0.9759190321079572,
+        "fpr_N": 0.3726159405741819,
+        "support_N": 42159,
+        "se_S": 0.04828747894441325,
+        "ppv_S": 0.6099290780141844,
+        "f1_S": 0.08949011446409989,
+        "fpr_S": 0.0012125487775303688,
+        "support_S": 1781,
+        "se_V": 0.9403125,
+        "ppv_V": 0.9409005628517824,
+        "f1_V": 0.9406064395123476,
+        "fpr_V": 0.004301319981793355,
+        "support_V": 3200
+      },
+      "bootstrap": {
+        "n_boot": 1000,
+        "seed": 42,
+        "unit": "record",
+        "method": "percentile bootstrap (2.5, 97.5); each resample draws 21 DS2 records with replacement and pools all their beats",
+        "ci_95": {
+          "accuracy": [
+            0.8953369040832573,
+            0.9893221050238634
+          ],
+          "macro_f1": [
+            0.6266129863484157,
+            0.7771419444362844
+          ],
+          "se_N": [
+            0.9901896864291012,
+            0.9982480339867796
+          ],
+          "ppv_N": [
+            0.8933305118017125,
+            0.9931561513608379
+          ],
+          "f1_N": [
+            0.9415292773232161,
+            0.9945466148557109
+          ],
+          "fpr_N": [
+            0.08366791677398486,
+            0.6910725010874701
+          ],
+          "se_S": [
+            0.002749428627860388,
+            0.2768100913056006
+          ],
+          "ppv_S": [
+            0.16112711213517666,
+            0.810592828224407
+          ],
+          "f1_S": [
+            0.0054343574687977314,
+            0.4035325972438788
+          ],
+          "fpr_S": [
+            0.00025900224596771016,
+            0.002506201149495333
+          ],
+          "se_V": [
+            0.9096987612612613,
+            0.9688185943481072
+          ],
+          "ppv_V": [
+            0.8169436181305201,
+            0.9813986590984745
+          ],
+          "f1_V": [
+            0.8715482079510516,
+            0.9678564380602208
+          ],
+          "fpr_V": [
+            0.0014423896086900852,
+            0.008642801099143255
+          ]
+        }
+      }
+    },
+    {
+      "name": "morphology_only",
+      "label": "Morphology only (20)",
+      "description": "morphology only (lead1_* + lead2_*)",
+      "model": "random_forest",
+      "config_id": "rf_04",
+      "params": {
+        "n_estimators": 400,
+        "max_depth": 24
+      },
+      "n_features": 20,
+      "feature_names": [
+        "lead1_r_amp",
+        "lead1_win_max",
+        "lead1_win_min",
+        "lead1_qrs_width_ms",
+        "lead1_qrs_energy",
+        "lead1_max_up_slope",
+        "lead1_max_down_slope",
+        "lead1_skew",
+        "lead1_kurtosis",
+        "lead1_t_amp",
+        "lead2_r_amp",
+        "lead2_win_max",
+        "lead2_win_min",
+        "lead2_qrs_width_ms",
+        "lead2_qrs_energy",
+        "lead2_max_up_slope",
+        "lead2_max_down_slope",
+        "lead2_skew",
+        "lead2_kurtosis",
+        "lead2_t_amp"
+      ],
+      "metrics": {
+        "n": 47140,
+        "accuracy": 0.9334535426389479,
+        "macro_f1": 0.5876846875689202,
+        "confusion_matrix": [
+          [
+            41405,
+            18,
+            736
+          ],
+          [
+            1764,
+            6,
+            11
+          ],
+          [
+            608,
+            0,
+            2592
+          ]
+        ],
+        "se_N": 0.9821153253160654,
+        "ppv_N": 0.9458162962286132,
+        "f1_N": 0.9636240923477937,
+        "fpr_N": 0.47620959646657296,
+        "support_N": 42159,
+        "se_S": 0.003368893879842785,
+        "ppv_S": 0.25,
+        "f1_S": 0.006648199445983379,
+        "fpr_S": 0.00039683414537357525,
+        "support_S": 1781,
+        "se_V": 0.81,
+        "ppv_V": 0.7762803234501348,
+        "f1_V": 0.7927817709129836,
+        "fpr_V": 0.01700045516613564,
+        "support_V": 3200
+      },
+      "bootstrap": {
+        "n_boot": 1000,
+        "seed": 42,
+        "unit": "record",
+        "method": "percentile bootstrap (2.5, 97.5); each resample draws 21 DS2 records with replacement and pools all their beats",
+        "ci_95": {
+          "accuracy": [
+            0.8698950297910232,
+            0.9761296611526342
+          ],
+          "macro_f1": [
+            0.5313295455191395,
+            0.6323226214217307
+          ],
+          "se_N": [
+            0.9608066075257014,
+            0.9959468856480023
+          ],
+          "ppv_N": [
+            0.8804914976954488,
+            0.9880761206546871
+          ],
+          "f1_N": [
+            0.9269721974327139,
+            0.9873813247508153
+          ],
+          "fpr_N": [
+            0.19005087071955912,
+            0.7420975255100037
+          ],
+          "se_S": [
+            0.0,
+            0.020054051083322255
+          ],
+          "ppv_S": [
+            0.0,
+            0.38308167467398757
+          ],
+          "f1_S": [
+            0.0,
+            0.03765046673581271
+          ],
+          "fpr_S": [
+            8.671537461774314e-05,
+            0.0009187076317515851
+          ],
+          "se_V": [
+            0.7417506823431316,
+            0.9385684114478868
+          ],
+          "ppv_V": [
+            0.5097110304267988,
+            0.9457735883876655
+          ],
+          "f1_V": [
+            0.6248590963135813,
+            0.897083999430317
+          ],
+          "fpr_V": [
+            0.0038593719782682705,
+            0.03704120152535596
+          ]
+        }
+      }
+    },
+    {
+      "name": "lead1_only",
+      "label": "Lead1 only (15)",
+      "description": "lead1_* + rr_* (single lead + RR)",
+      "model": "random_forest",
+      "config_id": "rf_04",
+      "params": {
+        "n_estimators": 400,
+        "max_depth": 24
+      },
+      "n_features": 15,
+      "feature_names": [
+        "lead1_r_amp",
+        "lead1_win_max",
+        "lead1_win_min",
+        "lead1_qrs_width_ms",
+        "lead1_qrs_energy",
+        "lead1_max_up_slope",
+        "lead1_max_down_slope",
+        "lead1_skew",
+        "lead1_kurtosis",
+        "lead1_t_amp",
+        "rr_prev_ms",
+        "rr_next_ms",
+        "rr_ratio",
+        "hr_bpm",
+        "rr_diff_ms"
+      ],
+      "metrics": {
+        "n": 47140,
+        "accuracy": 0.9517182859567247,
+        "macro_f1": 0.6786006220693976,
+        "confusion_matrix": [
+          [
+            41797,
+            152,
+            210
+          ],
+          [
+            1566,
+            160,
+            55
+          ],
+          [
+            232,
+            61,
+            2907
+          ]
+        ],
+        "se_N": 0.9914134585734956,
+        "ppv_N": 0.9587567381580456,
+        "f1_N": 0.9748116705926254,
+        "fpr_N": 0.3609716924312387,
+        "support_N": 42159,
+        "se_S": 0.08983717012914093,
+        "ppv_S": 0.4289544235924933,
+        "f1_S": 0.14856081708449395,
+        "fpr_S": 0.004695870720253974,
+        "support_S": 1781,
+        "se_V": 0.9084375,
+        "ppv_V": 0.9164564943253468,
+        "f1_V": 0.9124293785310734,
+        "fpr_V": 0.006030951297223487,
+        "support_V": 3200
+      },
+      "bootstrap": {
+        "n_boot": 1000,
+        "seed": 42,
+        "unit": "record",
+        "method": "percentile bootstrap (2.5, 97.5); each resample draws 21 DS2 records with replacement and pools all their beats",
+        "ci_95": {
+          "accuracy": [
+            0.893320943379901,
+            0.9871031132436436
+          ],
+          "macro_f1": [
+            0.62940764293352,
+            0.7711339402782775
+          ],
+          "se_N": [
+            0.9848892947496726,
+            0.9964870729613583
+          ],
+          "ppv_N": [
+            0.8966152555161243,
+            0.9932384283027407
+          ],
+          "f1_N": [
+            0.9418342719850413,
+            0.9936750390859109
+          ],
+          "fpr_N": [
+            0.08576053155639513,
+            0.6636401459294866
+          ],
+          "se_S": [
+            0.030532767005132008,
+            0.41737022900763354
+          ],
+          "ppv_S": [
+            0.18503086419753087,
+            0.6388706705969045
+          ],
+          "f1_S": [
+            0.05676905058747969,
+            0.4051242019256431
+          ],
+          "fpr_S": [
+            0.0011453783666760839,
+            0.009678379470638489
+          ],
+          "se_V": [
+            0.8298168150562423,
+            0.9561460126495787
+          ],
+          "ppv_V": [
+            0.7824427741698743,
+            0.9679389170653192
+          ],
+          "f1_V": [
+            0.8186729747100476,
+            0.9499085947065106
+          ],
+          "fpr_V": [
+            0.0025428984454815636,
+            0.01038067301031936
+          ]
+        }
+      }
+    },
+    {
+      "name": "lead2_only",
+      "label": "Lead2 only (15)",
+      "description": "lead2_* + rr_* (single lead + RR)",
+      "model": "random_forest",
+      "config_id": "rf_04",
+      "params": {
+        "n_estimators": 400,
+        "max_depth": 24
+      },
+      "n_features": 15,
+      "feature_names": [
+        "lead2_r_amp",
+        "lead2_win_max",
+        "lead2_win_min",
+        "lead2_qrs_width_ms",
+        "lead2_qrs_energy",
+        "lead2_max_up_slope",
+        "lead2_max_down_slope",
+        "lead2_skew",
+        "lead2_kurtosis",
+        "lead2_t_amp",
+        "rr_prev_ms",
+        "rr_next_ms",
+        "rr_ratio",
+        "hr_bpm",
+        "rr_diff_ms"
+      ],
+      "metrics": {
+        "n": 47140,
+        "accuracy": 0.924925753075944,
+        "macro_f1": 0.6142560545230316,
+        "confusion_matrix": [
+          [
+            40658,
+            373,
+            1128
+          ],
+          [
+            1303,
+            152,
+            326
+          ],
+          [
+            391,
+            18,
+            2791
+          ]
+        ],
+        "se_N": 0.9643966887260135,
+        "ppv_N": 0.9600018889308651,
+        "f1_N": 0.9621942705683284,
+        "fpr_N": 0.3400923509335475,
+        "support_N": 42159,
+        "se_S": 0.08534531162268388,
+        "ppv_S": 0.27992633517495397,
+        "f1_S": 0.13080895008605853,
+        "fpr_S": 0.00862011949117044,
+        "support_S": 1781,
+        "se_V": 0.8721875,
+        "ppv_V": 0.6574793875147232,
+        "f1_V": 0.7497649429147079,
+        "fpr_V": 0.03309057806099226,
+        "support_V": 3200
+      },
+      "bootstrap": {
+        "n_boot": 1000,
+        "seed": 42,
+        "unit": "record",
+        "method": "percentile bootstrap (2.5, 97.5); each resample draws 21 DS2 records with replacement and pools all their beats",
+        "ci_95": {
+          "accuracy": [
+            0.8574930869563053,
+            0.9726205459146465
+          ],
+          "macro_f1": [
+            0.5214582253824501,
+            0.7689925181015882
+          ],
+          "se_N": [
+            0.9318247412397872,
+            0.9895717668814163
+          ],
+          "ppv_N": [
+            0.9056182545482043,
+            0.9940456071818855
+          ],
+          "f1_N": [
+            0.9288339135911545,
+            0.986051305097756
+          ],
+          "fpr_N": [
+            0.10071773876742127,
+            0.5646942166061079
+          ],
+          "se_S": [
+            0.006698018905345328,
+            0.46941328850552533
+          ],
+          "ppv_S": [
+            0.02131948051948052,
+            0.7853890521878986
+          ],
+          "f1_S": [
+            0.00926344072187055,
+            0.5346301518936897
+          ],
+          "fpr_S": [
+            0.0007436459420268345,
+            0.024099133700737036
+          ],
+          "se_V": [
+            0.8186513619572946,
+            0.9628491606258218
+          ],
+          "ppv_V": [
+            0.3933401446156572,
+            0.8716920222797025
+          ],
+          "f1_V": [
+            0.5475463449855424,
+            0.8772238525379057
+          ],
+          "fpr_V": [
+            0.009475362932037216,
+            0.06515557648442055
+          ]
+        }
+      }
+    }
+  ],
+  "original_split": {
+    "description": "Original de Chazal 22/22 split: DS1 includes 201, DS2 includes 202 (same subject); appendix comparison only.",
+    "model": "random_forest",
+    "config_id": "rf_04",
+    "params": {
+      "n_estimators": 400,
+      "max_depth": 24
+    },
+    "n_train": 50555,
+    "n_test": 49273,
+    "metrics": {
+      "n": 49273,
+      "accuracy": 0.9552899153694722,
+      "macro_f1": 0.6659497082476677,
+      "confusion_matrix": [
+        [
+          43963,
+          69,
+          186
+        ],
+        [
+          1715,
+          87,
+          34
+        ],
+        [
+          182,
+          17,
+          3020
+        ]
+      ],
+      "se_N": 0.9942331177348591,
+      "ppv_N": 0.9586349760139555,
+      "f1_N": 0.9761095939075024,
+      "fpr_N": 0.37527200791295745,
+      "support_N": 44218,
+      "se_S": 0.04738562091503268,
+      "ppv_S": 0.5028901734104047,
+      "f1_S": 0.08661025385764062,
+      "fpr_S": 0.0018129308345806016,
+      "support_S": 1836,
+      "se_V": 0.938179558869214,
+      "ppv_V": 0.9320987654320988,
+      "f1_V": 0.9351292769778603,
+      "fpr_V": 0.004777000911972902,
+      "support_V": 3219
+    },
+    "reference_de_chazal_2004_abstract": {
+      "SVEB": {
+        "se": 0.759,
+        "ppv": 0.385,
+        "fpr": 0.047
+      },
+      "VEB": {
+        "se": 0.777,
+        "ppv": 0.819,
+        "fpr": 0.012
+      },
+      "source": "de Chazal, O'Dwyer & Reilly (2004), IEEE TBME 51(7):1196-1206; PubMed abstract PMID 15248536",
+      "note": "5-class AAMI, two leads, original DS1/DS2 split. Our rows are 3-class N/S/V on the same original split; not directly comparable."
+    },
+    "comparability_notes": [
+      "Class set: ours is 3-class N/S/V; de Chazal 2004 reports 5-class AAMI (N/S/V/F/Q).",
+      "Split: our primary split moves record 202 from DS2 to DS1 (DS1 23 / DS2 21); the original 22/22 split (201 in DS1, 202 in DS2 - same subject) is reported only as an appendix comparison.",
+      "Features: ours 25 handcrafted morphology + RR-interval features; de Chazal used ECG morphology, heartbeat-interval and RR-interval feature sets.",
+      "Classifier: ours RandomForest rf_04 (n_estimators=400, max_depth=24); theirs a statistical classifier (weighted linear discriminant per secondary sources).",
+      "Preprocessing: ours 0.5-40 Hz zero-phase Butterworth, R-200..+400 ms (216 samples at 360 Hz), per-beat per-lead z-score.",
+      "Both include the first five minutes of each record (no learning-period exclusion).",
+      "Primary results use the corrected split; the literature numbers were obtained on the original split. Do not compare them directly."
+    ]
+  },
+  "error_analysis": {
+    "confusion_matrix": [
+      [
+        41945,
+        39,
+        175
+      ],
+      [
+        1681,
+        86,
+        14
+      ],
+      [
+        175,
+        16,
+        3009
+      ]
+    ],
+    "top_confusion_pairs": [
+      {
+        "true": "S",
+        "pred": "N",
+        "count": 1681
+      },
+      {
+        "true": "N",
+        "pred": "V",
+        "count": 175
+      },
+      {
+        "true": "V",
+        "pred": "N",
+        "count": 175
+      },
+      {
+        "true": "N",
+        "pred": "S",
+        "count": 39
+      },
+      {
+        "true": "V",
+        "pred": "S",
+        "count": 16
+      },
+      {
+        "true": "S",
+        "pred": "V",
+        "count": 14
+      }
+    ],
+    "worst_records": [
+      {
+        "record": "232",
+        "n": 1778,
+        "errors": 1381,
+        "error_rate": 0.7767154105736783,
+        "se_N": 0.9974811083123426,
+        "se_S": 0.000724112961622013,
+        "se_V": 0.0,
+        "f1_N": 0.3659889094269871,
+        "f1_S": 0.001447178002894356,
+        "f1_V": 0.0,
+        "support_N": 397,
+        "support_S": 1381,
+        "support_V": 0
+      },
+      {
+        "record": "222",
+        "n": 2481,
+        "errors": 156,
+        "error_rate": 0.06287787182587666,
+        "se_N": 0.9938380281690141,
+        "se_S": 0.32057416267942584,
+        "se_V": 0.0,
+        "f1_N": 0.9668165275101691,
+        "f1_S": 0.4652777777777778,
+        "f1_V": 0.0,
+        "support_N": 2272,
+        "support_S": 209,
+        "support_V": 0
+      },
+      {
+        "record": "200",
+        "n": 2597,
+        "errors": 95,
+        "error_rate": 0.036580670003850596,
+        "se_N": 0.981630309988519,
+        "se_S": 0.36666666666666664,
+        "se_V": 0.9466666666666667,
+        "f1_N": 0.9740814582739961,
+        "f1_S": 0.3384615384615385,
+        "f1_V": 0.965389369592089,
+        "support_N": 1742,
+        "support_S": 30,
+        "support_V": 825
+      },
+      {
+        "record": "105",
+        "n": 2565,
+        "errors": 90,
+        "error_rate": 0.03508771929824561,
+        "se_N": 0.96513470681458,
+        "se_S": 0.0,
+        "se_V": 0.9512195121951219,
+        "f1_N": 0.9818621523579202,
+        "f1_S": 0.0,
+        "f1_V": 0.4642857142857143,
+        "support_N": 2524,
+        "support_S": 0,
+        "support_V": 41
+      },
+      {
+        "record": "228",
+        "n": 2051,
+        "errors": 65,
+        "error_rate": 0.03169185763042418,
+        "se_N": 0.9887307236061684,
+        "se_S": 0.0,
+        "se_V": 0.8812154696132597,
+        "f1_N": 0.980876728449544,
+        "f1_S": 0.0,
+        "f1_V": 0.9140401146131805,
+        "support_N": 1686,
+        "support_S": 3,
+        "support_V": 362
+      }
+    ],
+    "per_record_file": "results/per_record_errors.csv",
+    "overall_error_rate": 0.04454815443360205,
+    "by_lead_note": "lead1_only and lead2_only ablations compare single-lead variants"
+  }
+}

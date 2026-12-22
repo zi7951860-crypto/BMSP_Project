@@ -11,13 +11,10 @@ CSV_METRIC_COLUMNS = ["accuracy", "macro_f1"] + [
 ]
 
 
-def classification_metrics(y_true, y_pred) -> dict:
-    """Per-class Se/PPV/F1/FPR/support, macro-F1, accuracy and a confusion matrix."""
-    y_true = np.asarray(y_true, dtype=np.int64)
-    y_pred = np.asarray(y_pred, dtype=np.int64)
+def metrics_from_confusion(cm) -> dict:
+    """Derive per-class Se/PPV/F1/FPR/support, macro-F1, accuracy from a confusion matrix."""
+    cm = np.asarray(cm, dtype=np.int64)
     k = len(CLASS_NAMES)
-    cm = np.zeros((k, k), dtype=np.int64)
-    np.add.at(cm, (y_true, y_pred), 1)
     support = cm.sum(axis=1)
     tp = np.diag(cm)
     pred_pos = cm.sum(axis=0)
@@ -42,3 +39,13 @@ def classification_metrics(y_true, y_pred) -> dict:
         out[f"fpr_{name}"] = float(fpr[i])
         out[f"support_{name}"] = int(support[i])
     return out
+
+
+def classification_metrics(y_true, y_pred) -> dict:
+    """Per-class Se/PPV/F1/FPR/support, macro-F1, accuracy and a confusion matrix."""
+    y_true = np.asarray(y_true, dtype=np.int64)
+    y_pred = np.asarray(y_pred, dtype=np.int64)
+    k = len(CLASS_NAMES)
+    cm = np.zeros((k, k), dtype=np.int64)
+    np.add.at(cm, (y_true, y_pred), 1)
+    return metrics_from_confusion(cm)

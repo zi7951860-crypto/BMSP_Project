@@ -283,6 +283,107 @@ def run_check(splits_path: Path, data_dir: Path) -> int:
         report.check(bool(ok_pf), "per-fold macro-F1 recomputed from cv_oof.npz matches the selected config per_fold")
 
     print("")
+    print("== 7. Final evaluation on primary DS2 ==")
+    final_path = res_dir / "final_metrics.json"
+    ds2_pred_path = res_dir / "ds2_predictions.npz"
+    orig_pred_path = res_dir / "original_split_predictions.npz"
+    per_record_path = res_dir / "per_record_errors.csv"
+    figure_names = ("fig1_confusion_matrix.png", "fig2_model_comparison_ablation.png", "fig3_per_record_error_rate.png")
+    figure_paths = [res_dir.parent / "figures" / n for n in figure_names]
+    final_inputs = [final_path, ds2_pred_path, orig_pred_path, per_record_path, res_dir / "tables.md",
+                    res_dir / "table1_dataset_splits.csv", res_dir / "table2_main_results.csv",
+                    res_dir / "table2_overall.csv", res_dir / "table3_models_ablations.csv",
+                    res_dir / "tableA1_original_split.csv"]
+    if not all(p.exists() for p in final_inputs + figure_paths):
+        report.check(False, "final evaluation outputs + figures exist (run: python -m bmsp evaluate)")
+    else:
+        import csv as _csv2
+        import numpy as np
+        from .metrics import CLASS_NAMES, classification_metrics
+        from .train import MAIN_MODEL, MODEL_NAMES
+
+        fm = json.loads(final_path.read_text(encoding="utf-8"))
+        pr = np.load(ds2_pred_path, allow_pickle=False)
+        opr = np.load(orig_pred_path, allow_pickle=False)
+        f2 = np.load(proc_dir / "features.npz", allow_pickle=False)
+        recs_all = np.array([str(x) for x in f2["record"]])
+        y_all = f2["y"].astype(np.int64)
+        ds2mask = np.isin(recs_all, sorted(pds2))
+
+        report.check(fm.get("evaluation", {}).get("ds2_evaluation_count") == 1, "ds2_evaluation_count == 1 (single pre-registered evaluation)")
+        report.check(fm["main"]["config_id"] == sel["config_id"] and fm["main"]["params"] == sel["params"],
+                     "main config equals the DS1-CV selected_config (rf_04)")
+        report.check(fm["main"]["test_n"] == int(ds2mask.sum()) == 47140, "main test_n == DS2 rows == 47140")
+        report.check(len(pr["y_true"]) == 47140 and len(pr["record"]) == 47140, "ds2_predictions has 47140 rows")
+        report.check(set(map(str, pr["record"])) == pds2 and set(map(str, pr["record"])).isdisjoint(pds1),
+                     "ds2 prediction records are exactly the 21 primary DS2 records")
+        report.check(np.array_equal(pr["y_true"], y_all[ds2mask]), "ds2 y_true equals the feature labels for the DS2 mask")
+        report.check(np.array_equal(pr["row_index"], np.flatnonzero(ds2mask)), "ds2 row_index points at the DS2 rows of features.npz")
+        report.check(np.array_equal(pr["sample"], f2["sample"][ds2mask]), "ds2 sample matches features sample")
+        main_re = classification_metrics(pr["y_true"], pr["pred_random_forest"])
+        report.check(main_re == fm["main"]["metrics"], "main metrics recomputed from ds2 predictions equal final_metrics.main.metrics")
+
+        cmps = fm["comparison_models"]
+        report.check(len(cmps) == 2 and {c["model"] for c in cmps} == set(MODEL_NAMES) - {MAIN_MODEL},
+                     "two comparison models recorded (HistGradientBoosting, LogisticRegression)")
+        ok_cmp = True
+        for c in cmps:
+            key = "pred_" + c["model"]
+            ok_cmp &= key in pr.files and classification_metrics(pr["y_true"], pr[key]) == c["metrics"]
+        report.check(bool(ok_cmp), "comparison-model metrics recompute from their DS2 predictions")
+
+        ab = fm["ablations"]
+        report.check([a["name"] for a in ab] == ["morphology_plus_rr", "morphology_only", "lead1_only", "lead2_only"],
+                     "four ablations recorded (full, morphology-only, lead1-only, lead2-only)")
+        report.check([a["n_features"] for a in ab] == [25, 20, 15, 15], "ablation feature counts 25/20/15/15")
+        ok_ab = True
+        for a in ab:
+            if a["name"] == "morphology_plus_rr":
+                pred = pr["pred_random_forest"]
+            else:
+                pred = pr["pred_ablation_" + a["name"]]
+            ok_ab &= classification_metrics(pr["y_true"], pred) == a["metrics"]
+            ok_ab &= len(a["feature_names"]) == a["n_features"]
+        report.check(bool(ok_ab), "ablation metrics recompute from their DS2 predictions")
+
+        ci = fm["main"]["bootstrap"]["ci_95"]
+        ci_keys = ["accuracy", "macro_f1"] + [f"{stat}_{name}" for name in CLASS_NAMES for stat in ("se", "ppv", "f1", "fpr")]
+        ok_ci = fm["main"]["bootstrap"]["n_boot"] == 1000 and fm["main"]["bootstrap"]["seed"] == SEED
+        ok_ci &= all(k in ci and len(ci[k]) == 2 and 0.0 <= ci[k][0] <= ci[k][1] <= 1.0 for k in ci_keys)
+        report.check(bool(ok_ci), "bootstrap CI: n_boot=1000, seed=42, per-class Se/PPV/F1/FPR + macro-F1/accuracy intervals in [0,1]")
+
+        os_ = fm["original_split"]
+        ods2mask = np.isin(recs_all, sorted(ods2))
+        report.check(os_["n_test"] == int(ods2mask.sum()) == 49273, "original 22/22 split test_n == 49273")
+        report.check(len(opr["y_true"]) == 49273 and set(map(str, opr["record"])) == ods2,
+                     "original-split predictions cover exactly the 22 original DS2 records")
+        report.check(classification_metrics(opr["y_true"], opr["pred_random_forest"]) == os_["metrics"],
+                     "original-split metrics recompute from its predictions")
+        ref = os_["reference_de_chazal_2004_abstract"]
+        report.check(abs(ref["SVEB"]["se"] - 0.759) < 1e-12 and abs(ref["VEB"]["ppv"] - 0.819) < 1e-12,
+                     "de Chazal 2004 abstract reference numbers recorded")
+
+        with per_record_path.open(encoding="utf-8", newline="") as fh:
+            per_rows = list(_csv2.DictReader(fh))
+        report.check(len(per_rows) == 21, "per_record_errors.csv has 21 DS2 records")
+        report.check({r["record"] for r in per_rows} == pds2, "per_record_errors records == primary DS2 records")
+        report.check(sum(int(r["n"]) for r in per_rows) == 47140, "per-record n sums to 47140")
+        cmx = np.asarray(fm["main"]["metrics"]["confusion_matrix"], dtype=np.int64)
+        total_err = 47140 - int(np.trace(cmx))
+        report.check(sum(int(r["errors"]) for r in per_rows) == total_err,
+                     f"per-record errors sum == 47140 - trace(CM) = {total_err}")
+        ok_er = all(abs(float(r["error_rate"]) - int(r["errors"]) / int(r["n"])) < 1e-12 for r in per_rows)
+        report.check(bool(ok_er), "per-record error_rate == errors / n")
+        pairs = fm["error_analysis"]["top_confusion_pairs"]
+        report.check(sum(p["count"] for p in pairs) == total_err, "top_confusion_pairs count sums to total off-diagonal errors")
+
+        ok_png = True
+        for p in figure_paths:
+            with p.open("rb") as fh:
+                ok_png &= fh.read(8) == b"\x89PNG\r\n\x1a\n"
+        report.check(bool(ok_png), "three PNG figures exist and have a PNG signature")
+
+    print("")
     print("== Summary ==")
     print(f"passed: {report.passed}; failed: {len(report.failures)}")
     if report.failures:
