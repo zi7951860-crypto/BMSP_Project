@@ -410,6 +410,60 @@ def run_check(splits_path: Path, data_dir: Path) -> int:
         report.check(not re.search(r"[\u4e00-\u9fff]", rep_text), "report.md contains no CJK characters (English text)")
 
     print("")
+    print("== 9. Submission PDFs and checklist ==")
+    from .report import GITHUB_URL
+
+    submission_dir = res_dir.parent / "docs" / "submission"
+    rep_pdf = submission_dir / "BMSP_Project_Report.pdf"
+    readme_pdf = submission_dir / "BMSP_Project_README.pdf"
+    checklist_path = res_dir.parent / "docs" / "submission-checklist.md"
+    evidence_readme = res_dir.parent / "docs" / "submission-evidence" / "README.md"
+    if not all(p.exists() for p in (rep_pdf, readme_pdf, checklist_path, evidence_readme)):
+        report.check(False, "submission PDFs, checklist and evidence README exist")
+    else:
+        import re
+        from pypdf import PdfReader
+
+        ok_pdf = True
+        for p in (rep_pdf, readme_pdf):
+            with p.open("rb") as fh:
+                ok_pdf &= fh.read(5) == b"%PDF-"
+            ok_pdf &= p.stat().st_size > 50000
+        report.check(bool(ok_pdf), "both submission PDFs exist, have a %PDF- header and non-trivial size")
+
+        rep_reader = PdfReader(str(rep_pdf))
+        readme_reader = PdfReader(str(readme_pdf))
+        rep_pages = [" ".join((pg.extract_text() or "").split()) for pg in rep_reader.pages]
+        readme_pages = [" ".join((pg.extract_text() or "").split()) for pg in readme_reader.pages]
+        rep_norm = " ".join(rep_pages)
+        readme_norm = " ".join(readme_pages)
+
+        req_report = ["Abstract", "1. Introduction", "2. Data and Methods", "3. Results", "4. Discussion",
+                      "5. Conclusion", "References", "Data Availability", "0.6687", "0.7621", "0.9403",
+                      "0.0895", "47,140", "Figure 1", "Table 1", "Table 3", "Appendix A. Additional tables",
+                      "Biomedical Signal Processing", "Student ID", "Project title", "2027-01-04", GITHUB_URL]
+        missing = [t for t in req_report if t not in rep_norm]
+        report.check(not missing, f"report PDF text contains {len(req_report)} key section/number/cover tokens" + (f" (missing: {missing[:3]})" if missing else ""))
+        req_readme = ["Overview and research question", "How to run", "python -m bmsp all", "0.6687", "0.7621", GITHUB_URL]
+        missing = [t for t in req_readme if t not in readme_norm]
+        report.check(not missing, "README PDF text contains the required sections, command, numbers and URL")
+
+        intro_idx = next((i for i, t in enumerate(rep_pages) if "1. Introduction" in t), None)
+        ref_idx = next((i for i, t in enumerate(rep_pages) if "References" in t), None)
+        body_pages = None if intro_idx is None or ref_idx is None else ref_idx - intro_idx
+        report.check(body_pages is not None and 6 <= body_pages <= 10,
+                     f"report body spans {body_pages} pages (target 6-10; Abstract through Conclusion, no cover/references/appendix)")
+        report.check(len(rep_reader.pages) == 11 and len(readme_reader.pages) == 4,
+                     "report PDF has 11 pages and README PDF has 4 pages")
+
+        cl = checklist_path.read_text(encoding="utf-8")
+        rows = re.findall(r"^\|\s*(\d+)\s*\|", cl, flags=re.M)
+        report.check([int(x) for x in rows] == list(range(1, 14)), "submission-checklist.md has exactly the 13 numbered items")
+        report.check(all(t in cl for t in ["PASS", "PENDING", "BLOCKED", "ATTEST", "104095163@qq.com",
+                                               "BMSP_Project_StudentID_Name", "Rain Classroom"]),
+                     "submission-checklist.md records statuses, email subject/address and Rain Classroom")
+
+    print("")
     print("== Summary ==")
     print(f"passed: {report.passed}; failed: {len(report.failures)}")
     if report.failures:

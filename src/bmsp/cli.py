@@ -59,6 +59,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_rep = sub.add_parser("report", help="validate the report numbers/sections and refresh report tables")
     p_rep.add_argument("--results-dir", type=str, default=None, help="results directory (default: results)")
     p_rep.add_argument("--docs-dir", type=str, default=None, help="docs directory (default: docs)")
+    p_rep.add_argument("--pdf", action="store_true", help="build the two submission DOCX files (report + README) and convert to PDF if LibreOffice is available")
+    p_rep.add_argument("--student-name", type=str, default=None, help="name for the cover page (default: [Student Name])")
+    p_rep.add_argument("--student-id", type=str, default=None, help="student ID for the cover page (default: [Student ID])")
 
     p_all = sub.add_parser("all", help="run the complete pipeline end-to-end")
     p_all.add_argument("--data-dir", type=str, default=None)

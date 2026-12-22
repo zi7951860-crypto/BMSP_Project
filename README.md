@@ -52,12 +52,15 @@ src/bmsp/            Python package and CLI (python -m bmsp ...)
   evaluate.py        final DS1 -> DS2 evaluation, ablations, bootstrap CI, error analysis
   plots.py           Figures 1-3
   metrics.py         per-class Se/PPV/F1/FPR/support, macro-F1, accuracy, confusion matrix
-  check.py           93 self-checks over splits, checksums, features, CV and final results
+  check.py           100 self-checks over splits, checksums, features, CV and final results
 splits/              committed split definitions and README
 results/             committed CV and final metrics, predictions, CSV tables, tables.md
 figures/             fig1_confusion_matrix.png, fig2_model_comparison_ablation.png, fig3_per_record_error_rate.png
 docs/report.md       English course design report draft
 docs/report_tables.md  generated report-ready tables (python -m bmsp report)
+docs/submission/     BMSP_Project_Report.pdf and BMSP_Project_README.pdf (+ DOCX sources)
+docs/submission-checklist.md  13-item brief Table 9 checklist
+docs/submission-evidence/     screenshots after the 2027-01-04 submission
 data/                downloaded raw data and processed arrays (gitignored)
 ```
 
@@ -82,9 +85,28 @@ data/                downloaded raw data and processed arrays (gitignored)
 | `python -m bmsp train` | DS1-only 5-fold CV, 11 configs, model selection | `results/cv_metrics.json`, `cv_results.csv`, `cv_oof.npz`, `selected_config.json` |
 | `python -m bmsp evaluate` | DS2 single evaluation, ablations, bootstrap CI, error analysis, tables, figures | `results/final_metrics.json`, `ds2_predictions.npz`, `tables.md`, `figures/fig1-3` |
 | `python -m bmsp report` | verify the report numbers and refresh report tables | `docs/report_tables.md` |
-| `python -m bmsp check` | all self-checks | `passed: 93; failed: 0`, `ALL CHECKS PASSED` |
+| `python -m bmsp check` | all self-checks | `passed: 100; failed: 0`, `ALL CHECKS PASSED` |
 
-Expected final check output: `passed: 93; failed: 0` followed by `ALL CHECKS PASSED`. The main model is RandomForest rf_04 (n_estimators=400, max_depth=24) and the selected configuration is stored in `results/selected_config.json`.
+Expected final check output: `passed: 100; failed: 0` followed by `ALL CHECKS PASSED`. The main model is RandomForest rf_04 (n_estimators=400, max_depth=24) and the selected configuration is stored in `results/selected_config.json`.
+
+### Submission PDFs
+
+The two submission PDFs are in `docs/submission/`:
+
+- `BMSP_Project_Report.pdf` — 11 pages; the body (Abstract through Conclusion) spans 8 pages (target 6-10), plus cover, references and appendix.
+- `BMSP_Project_README.pdf` — 4 pages; the README with the same English cover.
+
+Rebuild them (editable DOCX sources are written next to the PDFs):
+
+```powershell
+.venv\Scripts\python -m bmsp report --pdf
+# fill the cover fields:
+.venv\Scripts\python -m bmsp report --pdf --student-name "Your Name" --student-id "Your ID"
+```
+
+The command validates the report numbers, builds the two DOCX files, and converts them with a local LibreOffice (`soffice`) if available. Without LibreOffice, convert the two DOCX files with Word/LibreOffice; in the DSH environment the same conversion is available through the document converter. The cover name/ID remain `[Student Name]` / `[Student ID]` until supplied.
+
+The 13-item submission checklist is `docs/submission-checklist.md`; submission evidence goes in `docs/submission-evidence/`.
 
 ## 6. Reproducibility
 
@@ -92,7 +114,7 @@ Expected final check output: `passed: 93; failed: 0` followed by `ALL CHECKS PAS
 - All split lists are committed files, not hard-coded random draws. The primary split (23/21) keeps records 201 and 202 in the same DS1 partition; the original 22/22 split is only an appendix comparison.
 - Model selection uses record-grouped CV inside DS1 only. DS2 is scored once after the configuration is chosen and models are retrained on all of DS1; no tuning or threshold selection uses DS2. The default argmax decision rule is used (no per-class threshold tuning).
 - Re-running `python -m bmsp train` reproduces the same `cv_results.csv` bytes (SHA-256 checked) and identical OOF arrays; `python -m bmsp evaluate` reproduces the same metrics. Runtime-only fields are not stored in result JSON.
-- `python -m bmsp check` recomputes metrics from saved predictions and checks split membership, checksums, feature shapes, CV results, bootstrap intervals and report presence (87 assertions).
+- `python -m bmsp check` recomputes metrics from saved predictions and checks split membership, checksums, feature shapes, CV results, bootstrap intervals and report presence (100 assertions).
 
 ## 7. Results
 

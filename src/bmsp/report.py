@@ -62,7 +62,7 @@ def report_number_tokens(fm: dict) -> list[str]:
     tokens += [f"{fm['original_split']['metrics']['macro_f1']:.4f}",
                f"{fm['error_analysis']['overall_error_rate'] * 100:.2f}",
                "2,100", "1,681", "77.7", "record 232",
-               "0.5993", "0.5868", "0.5133", "93"]
+               "0.5993", "0.5868", "0.5133", "100"]
     return tokens
 
 
@@ -82,7 +82,7 @@ def validate_readme_text(text: str) -> list[str]:
     missing = [h for h in REQUIRED_README_HEADINGS if h not in text]
     if GITHUB_URL not in text:
         missing.append("README GitHub URL")
-    for literal in ["python -m bmsp all", "python -m bmsp check", "93", "0.6687", "0.7621"]:
+    for literal in ["python -m bmsp all", "python -m bmsp check", "100", "0.6687", "0.7621"]:
         if literal not in text:
             missing.append(literal)
     return missing
@@ -126,4 +126,21 @@ def run_report(results_dir: Path, docs_dir: Path) -> int:
 def main(args) -> int:
     results_dir = Path(getattr(args, "results_dir", None) or default_results_dir())
     docs_dir = Path(getattr(args, "docs_dir", None) or default_docs_dir())
-    return run_report(results_dir, docs_dir)
+    rc = run_report(results_dir, docs_dir)
+    if rc:
+        return rc
+    if getattr(args, "pdf", False):
+        from .pdf_export import build_submission_docx, convert_docx_with_libreoffice
+
+        out_dir = docs_dir / "submission"
+        info = build_submission_docx(docs_dir, out_dir,
+                                      getattr(args, "student_name", None),
+                                      getattr(args, "student_id", None))
+        converted = True
+        for key in ("report_docx", "readme_docx"):
+            converted &= convert_docx_with_libreoffice(Path(info[key]), out_dir)
+        if converted:
+            print("PDFs written with local LibreOffice:", out_dir)
+        else:
+            print("DOCX built. No local soffice/libreoffice command was found; convert the two DOCX files to PDF with Word/LibreOffice.")
+    return 0

@@ -82,7 +82,7 @@ Metrics follow EC57 [7] and our analysis plan: per-class sensitivity (Se), PPV, 
 
 **Pre-registration statement.** The evaluation plan (main model RandomForest, primary corrected split, feature sets, metrics, bootstrap procedure and soft target) was fixed before primary DS2 was scored. All results obtained on DS2 are reported as produced. The soft target (VEB Se and PPV both at least 0.75) is a target, not a filter for which results are shown. No repeated tuning and no threshold selection were performed on DS2.
 
-Software: Python 3.12.10 with NumPy 2.5.5 [5], SciPy 1.18.1 [6], scikit-learn 1.10.0 [4], WFDB 6.3.0 [3], Matplotlib 3.11.2 [10] and pandas 3.1.2 [11]. The repository contains the code, the split files and all result files; `python -m bmsp check` runs 93 self-checks on the data, splits, predictions and report files.
+Software: Python 3.12.10 with NumPy 2.5.5 [5], SciPy 1.18.1 [6], scikit-learn 1.10.0 [4], WFDB 6.3.0 [3], Matplotlib 3.11.2 [10] and pandas 3.1.2 [11]. The repository contains the code, the split files and all result files; `python -m bmsp check` runs 100 self-checks on the data, splits, predictions and report files.
 
 ## 3. Results
 
