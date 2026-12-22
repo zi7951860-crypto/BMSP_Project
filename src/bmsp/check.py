@@ -2,18 +2,23 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 
 from .download import FILE_SUFFIXES, MANIFEST, load_manifest, sha256_file
+from .features import FEATURE_NAMES, N_FEATURES
+from .labels import ALL_CLASSES, SYMBOL_TO_AAMI
 from .paths import data_dir as default_data_dir, splits_path as default_splits_path
 from .splits import N_FOLDS, NON_PACED_RECORDS, PACED_RECORDS, SEED
 
 # Symbols of beat annotations in MIT-BIH (PhysioBank annotation codes).
-BEAT_SYMBOLS = {
-    "N", "L", "R", "A", "a", "J", "S", "V", "F", "e", "j", "E",
-    "/", "f", "Q", "B", "r", "n", "?",
-}
+BEAT_SYMBOLS = frozenset(SYMBOL_TO_AAMI)
 EXPECTED_BEAT_ANNOTATIONS_44 = 100733
+EXPECTED_CLASS_COUNTS = {"N": 90125, "S": 2781, "V": 7009, "F": 803, "Q": 15}
+EXPECTED_BOUNDARY_COUNTS = {"N": 83, "S": 2, "V": 2, "F": 1, "Q": 0}
+EXPECTED_AFTER_BOUNDARY_COUNTS = {"N": 90042, "S": 2779, "V": 7007, "F": 802, "Q": 15}
+EXPECTED_PRIMARY_LABEL_COUNTS = [90042, 2779, 7007]
+EXPECTED_N_BEATS = sum(EXPECTED_PRIMARY_LABEL_COUNTS)
 
 
 class Report:
@@ -115,12 +120,17 @@ def run_check(splits_path: Path, data_dir: Path) -> int:
     print("== 4. Annotation counts (wfdb) ==")
     try:
         by_record: dict[str, int] = {}
+        class_counts: Counter = Counter()
         for rec in sorted(records):
             syms = _beat_symbols(data_dir / rec)
             by_record[rec] = sum(1 for s in syms if s in BEAT_SYMBOLS)
+            class_counts.update(SYMBOL_TO_AAMI[s] for s in syms if s in SYMBOL_TO_AAMI)
         total = sum(by_record.values())
         report.check(total == EXPECTED_BEAT_ANNOTATIONS_44,
                      f"beat annotations in 44 records: {total} (expected {EXPECTED_BEAT_ANNOTATIONS_44})")
+        cc = {name: int(class_counts.get(name, 0)) for name in ALL_CLASSES}
+        report.check(cc == EXPECTED_CLASS_COUNTS,
+                     f"mapped class counts N/S/V/F/Q: {cc} (expected {EXPECTED_CLASS_COUNTS})")
         fold_beats = [sum(by_record[r] for r in f["validation"]) for f in folds]
         print(f"  beat annotations per fold (validation): {fold_beats}")
         print(f"  DS1 beats: {sum(by_record[r] for r in pds1)}; DS2 beats: {sum(by_record[r] for r in pds2)}")
@@ -128,6 +138,56 @@ def run_check(splits_path: Path, data_dir: Path) -> int:
     except Exception as exc:  # noqa: BLE001
         report.failures.append(f"annotation count failed: {exc}")
         print(f"  [FAIL] annotation count: {exc}")
+
+    print("")
+    print("== 5. Preprocessed beats and features ==")
+    proc_dir = data_dir.parent / "processed"
+    beats_path = proc_dir / "beats.npz"
+    feats_path = proc_dir / "features.npz"
+    if not beats_path.exists() or not feats_path.exists():
+        report.check(False, f"processed artifacts exist in {proc_dir} (run: python -m bmsp preprocess; python -m bmsp features)")
+    else:
+        import numpy as np
+
+        bd = np.load(beats_path, allow_pickle=False)
+        fd = np.load(feats_path, allow_pickle=False)
+        beats = bd["beats"]
+        lab = bd["label"]
+        report.check(beats.shape == (EXPECTED_N_BEATS, 216, 2),
+                     f"beats shape {tuple(beats.shape)} == ({EXPECTED_N_BEATS}, 216, 2)")
+        report.check(bool(np.isfinite(beats).all()), "beats finite (no NaN/inf)")
+        counts = np.bincount(lab, minlength=3).tolist() if lab.ndim == 1 else []
+        report.check(counts == EXPECTED_PRIMARY_LABEL_COUNTS,
+                     f"label counts N/S/V after boundary drop: {counts} (expected {EXPECTED_PRIMARY_LABEL_COUNTS})")
+        report.check(len(set(map(str, bd["record"]))) == 44 and set(map(str, bd["record"])) == set(records),
+                     "processed records cover the 44 non-paced records")
+        means = beats.mean(axis=1)
+        stds = beats.std(axis=1)
+        report.check(float(np.abs(means).max()) < 1e-3, f"per-beat per-lead z-score: max |mean| = {float(np.abs(means).max()):.2e}")
+        report.check(float(np.abs(stds - 1).max()) < 1e-3, f"per-beat per-lead z-score: max |std-1| = {float(np.abs(stds - 1).max()):.2e}")
+        report.check(bool(np.all(bd["rr_prev_ms"] > 0) and np.all(bd["rr_next_ms"] > 0) and np.isfinite(bd["rr_prev_ms"]).all()),
+                     "RR intervals finite and positive")
+        X = fd["X"]
+        names = [str(x) for x in fd["feature_names"]]
+        report.check(X.shape == (EXPECTED_N_BEATS, N_FEATURES),
+                     f"feature matrix shape {tuple(X.shape)} == ({EXPECTED_N_BEATS}, {N_FEATURES})")
+        report.check(len(names) == X.shape[1] == N_FEATURES,
+                     f"feature names length {len(names)} == feature dimension {X.shape[1]}")
+        report.check(names == FEATURE_NAMES, "feature names match the declared morphology + RR features")
+        report.check(bool(np.isfinite(X).all()), "feature matrix finite (no NaN/inf)")
+        report.check(bool(np.all(np.std(X, axis=0) > 0)), "every feature has non-zero variance")
+        report.check(bool(np.array_equal(fd["y"], lab) and np.array_equal(fd["record"], bd["record"]) and np.array_equal(fd["sample"], bd["sample"])),
+                     "feature rows align with beats labels/record/sample")
+        try:
+            ps = json.loads((proc_dir / "preprocess_summary.json").read_text(encoding="utf-8"))
+            report.check(ps["counts_all_beat_annotations"] == EXPECTED_CLASS_COUNTS
+                         and ps["counts_boundary_dropped"] == EXPECTED_BOUNDARY_COUNTS
+                         and ps["counts_after_boundary_drop"] == EXPECTED_AFTER_BOUNDARY_COUNTS,
+                         "preprocess summary counts: all / boundary / after boundary match")
+            report.check(sum(ps["counts_boundary_dropped"].values()) == 88, "88 boundary beats dropped (44 x 2)")
+        except Exception as exc:  # noqa: BLE001
+            report.failures.append(f"preprocess summary: {exc}")
+            print(f"  [FAIL] preprocess summary: {exc}")
 
     print("")
     print("== Summary ==")

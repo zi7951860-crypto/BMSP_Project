@@ -17,3 +17,8 @@ def data_dir() -> Path:
 def splits_path() -> Path:
     """Location of the committed split definitions."""
     return repo_root() / "splits" / "splits.json"
+
+
+def processed_dir() -> Path:
+    """Intermediate artifacts produced by preprocess/features (gitignored)."""
+    return repo_root() / "data" / "processed"

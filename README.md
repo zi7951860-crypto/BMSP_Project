@@ -3,7 +3,7 @@
 Patient-independent heartbeat classification on the MIT-BIH Arrhythmia Database —
 a Biomedical Signal Processing course project.
 
-Milestone: stage 1 — environment and data (health-check self-tests available).
+Milestone: stage 2 — preprocessing and features (stage 1 + 2 self-tests available).
 
 ## Environment
 
@@ -17,13 +17,15 @@ python -m venv .venv
 
 On Linux/macOS use `.venv/bin/python` instead.
 
-## Stage 1 commands
+## Commands (implemented stages)
 
 ```powershell
 .venv\Scripts\python -m bmsp splits      # write splits/splits.json (seed 42)
 .venv\Scripts\python -m bmsp download    # fetch the 44 non-paced mitdb 1.0.0 records; verify SHA-256
-.venv\Scripts\python -m bmsp check       # split + SHA-256 + annotation-count self-checks
+.venv\Scripts\python -m bmsp preprocess  # map labels, 0.5-40 Hz filter, R-200..+400 ms beats, z-score -> data/processed/beats.npz
+.venv\Scripts\python -m bmsp features    # 20 morphology + 5 RR features -> data/processed/features.npz
+.venv\Scripts\python -m bmsp check       # split + SHA-256 + counts + processed beats/features self-checks
 ```
 
-`data/mitdb/` is not committed. Later stages (`preprocess`, `features`, `train`,
+`data/mitdb/` and `data/processed/` are not committed. Later stages (`train`,
 `evaluate`, `report`, `all`) are placeholders for now.

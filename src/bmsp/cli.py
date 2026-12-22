@@ -7,11 +7,11 @@ from typing import Sequence
 from . import __version__
 from . import check as check_mod
 from . import download as download_mod
+from . import features as features_mod
+from . import preprocess as preprocess_mod
 from . import splits as splits_mod
 
 PLACEHOLDER_STAGES = [
-    "preprocess",
-    "features",
     "train",
     "evaluate",
     "report",
@@ -39,6 +39,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_chk.add_argument("--data-dir", type=str, default=None, help="data directory (default: data/mitdb)")
     p_chk.add_argument("--splits", type=str, default=None, help="splits file (default: splits/splits.json)")
 
+    p_pp = sub.add_parser("preprocess", help="map labels, 0.5-40 Hz filter, segment and z-score beats")
+    p_pp.add_argument("--data-dir", type=str, default=None, help="raw mitdb directory (default: data/mitdb)")
+    p_pp.add_argument("--out-dir", type=str, default=None, help="output directory (default: data/processed)")
+
+    p_ft = sub.add_parser("features", help="compute morphology + RR features from processed beats")
+    p_ft.add_argument("--processed-dir", type=str, default=None, help="processed artifacts directory (default: data/processed)")
+
     for name in PLACEHOLDER_STAGES:
         sub.add_parser(name, help='placeholder for a later stage')
 
@@ -53,5 +60,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return download_mod.main(args)
     if args.command == "check":
         return check_mod.main(args)
+    if args.command == "preprocess":
+        return preprocess_mod.main(args)
+    if args.command == "features":
+        return features_mod.main(args)
     print(f"Stage '{args.command}' is a placeholder; it will be implemented in a later ticket.")
     return 2
